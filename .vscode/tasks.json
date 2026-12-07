@@ -3,16 +3,10 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "setup: submodules",
+            // the submodules and the environment of the tests and of pylance, the button "Setup" is there while something is missing
+            "label": "setup: environment",
             "type": "shell",
-            "command": "make submodules",
-            "problemMatcher": []
-        },
-        {
-            // the environment of the tests and of pylance, the one of bin/pytest_tests.sh
-            "label": "setup: venv",
-            "type": "shell",
-            "command": "python3 -m venv build/tests/venv && build/tests/venv/bin/pip install -r tests/requirements.txt",
+            "command": "./bin/setup.sh",
             "problemMatcher": []
         },
         {

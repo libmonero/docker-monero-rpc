@@ -1,5 +1,5 @@
 {
-    // the environment of the task "setup: venv", without the packages of the tests docker is the folder of the repository
+    // the environment of the task "setup: environment", without the packages of the tests docker is the folder of the repository
     "python.defaultInterpreterPath": "${workspaceFolder}/build/tests/venv/bin/python",
     // the images that the tests run on
     "python.envFile": "${workspaceFolder}/.vscode/.env",

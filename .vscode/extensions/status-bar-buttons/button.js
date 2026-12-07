@@ -1,4 +1,4 @@
-// A button of the status bar that can wait for the task of another one.
+// A button of the status bar that can wait for the task of another one, or be hidden.
 
 const vscode = require('vscode');
 
@@ -8,7 +8,11 @@ function createButton(context, priority, name) {
     item.name = name;
     context.subscriptions.push(item);
 
-    return function show({ text, tooltip, command, waitsFor }) {
+    return function show({ text, tooltip, command, waitsFor, hidden }) {
+        if (hidden) {
+            item.hide();
+            return;
+        }
         item.text = text;
         item.tooltip = waitsFor ? `Waits for "${waitsFor}" to end` : tooltip;
         // a button that waits is gray, and a click on it does nothing
