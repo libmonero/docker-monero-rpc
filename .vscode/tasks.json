@@ -1,0 +1,133 @@
+{
+    // the buttons of the status bar are of .vscode/extensions/status-bar-buttons
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "setup: submodules",
+            "type": "shell",
+            "command": "make submodules",
+            "problemMatcher": []
+        },
+        {
+            // the environment of the tests and of pylance, the one of bin/pytest_tests.sh
+            "label": "setup: venv",
+            "type": "shell",
+            "command": "python3 -m venv build/tests/venv && build/tests/venv/bin/pip install -r tests/requirements.txt",
+            "problemMatcher": []
+        },
+        {
+            // one job, a compiler of monero takes up to 1.5 GB of memory: MONERO_JOBS changes it. The first build takes hours
+            "label": "build: images",
+            "type": "shell",
+            "command": "make build NPROC=\"$(printenv MONERO_JOBS | grep . || echo 1)\"",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        },
+        {
+            // each image alone, as "tests: stack" on the images of "build: images"
+            "label": "tests: images",
+            "type": "shell",
+            "command": "make test PYTEST=tests/test_images.py",
+            "group": "test",
+            // each test that fails is an error of Problems
+            "problemMatcher": {
+                "owner": "pytest",
+                "source": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "kind": "file", "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            // a node, a wallet and a light wallet server together
+            "label": "tests: stack",
+            "type": "shell",
+            "command": "make test PYTEST=\"tests --ignore=tests/test_images.py\"",
+            "group": "test",
+            "problemMatcher": {
+                "owner": "pytest",
+                "source": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "kind": "file", "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            // the functional tests of monero-project on the binaries of the images, all of them need 16 GB of memory
+            "label": "tests: functional",
+            "type": "shell",
+            "command": "make functional TESTS=\"${input:functionalTests}\"",
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            // the regtest network of the examples, the services are the SERVICES of docker.js of the buttons
+            "label": "tests: setup docker",
+            "type": "shell",
+            "command": "docker compose -f examples/regtest/docker-compose.yml up -d",
+            "problemMatcher": []
+        },
+        {
+            "label": "tests: stop docker",
+            "type": "shell",
+            "command": "docker compose -f examples/regtest/docker-compose.yml down -v",
+            "problemMatcher": []
+        },
+        {
+            // the "source" of the lint tasks is not the one of an extension, the popups are only of the task
+            "label": "lint: shell",
+            "type": "shell",
+            "command": "./bin/lint.sh shellcheck --format=gcc",
+            "problemMatcher": {
+                "owner": "lint-shell",
+                "source": "lint-shell",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "pattern": { "regexp": "^(.+?):(\\d+):(\\d+): (error|warning|note): (.+)$", "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5 }
+            }
+        },
+        {
+            "label": "lint: dockerfile",
+            "type": "shell",
+            "command": "./bin/lint.sh hadolint --no-color",
+            "problemMatcher": {
+                "owner": "lint-dockerfile",
+                "source": "lint-dockerfile",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "pattern": { "regexp": "^(.+?):(\\d+) (\\w+) (error|warning|info|style): (.+)$", "file": 1, "line": 2, "code": 3, "severity": 4, "message": 5 }
+            }
+        },
+        {
+            "label": "lint: workflows",
+            "type": "shell",
+            "command": "./bin/lint.sh actionlint",
+            "problemMatcher": {
+                "owner": "lint-workflows",
+                "source": "lint-workflows",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(\\.github/.+\\.ya?ml):(\\d+):(\\d+): (.+)$", "file": 1, "line": 2, "column": 3, "message": 4 }
+            }
+        },
+        {
+            // needs pipx
+            "label": "lint: python",
+            "type": "shell",
+            "command": "./bin/lint.sh ruff --output-format=concise",
+            "problemMatcher": {
+                "owner": "lint-python",
+                "source": "lint-python",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(.+?\\.py):(\\d+):(\\d+): (.+)$", "file": 1, "line": 2, "column": 3, "message": 4 }
+            }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "functionalTests",
+            "type": "promptString",
+            "description": "functional tests to run, separated by spaces (empty for all of them, which needs 16 GB of memory)",
+            "default": "uri"
+        }
+    ]
+}
