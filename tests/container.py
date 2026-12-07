@@ -4,9 +4,10 @@ import pathlib
 import tarfile
 import time
 import uuid
-from typing import Any
+from typing import Any, Literal
 
 import docker
+from docker.errors import NotFound
 from docker.models.containers import Container as DockerContainer
 
 logger: logging.Logger = logging.getLogger("Container")
@@ -29,7 +30,8 @@ class Container:
         logger.info(f"Starting {name} from {image}: {' '.join(args)}")
         self.container: DockerContainer = client.containers.create(
             image, args, name=name, network=network,
-            ports={f"{port}/tcp": ("127.0.0.1", None) for port in ports or []},
+            # the stubs miss a free port of an address
+            ports={f"{port}/tcp": ("127.0.0.1", None) for port in ports or []},  # type: ignore[arg-type]
             # a hardened container gets nothing it does not need
             read_only=hardened, cap_drop=["ALL"] if hardened else None, security_opt=["no-new-privileges"] if hardened else None,
             # the test of the image is kept, it is checked more often
@@ -51,7 +53,7 @@ class Container:
         archive = io.BytesIO()
         with tarfile.open(fileobj=archive, mode="w") as tar:
             tar.addfile(info, io.BytesIO(data))
-        self.container.put_archive(str(pathlib.PurePosixPath(path).parent), archive.getvalue())
+        self.container.put_archive(str(pathlib.PurePosixPath(path).parent), archive.getvalue())  # type: ignore[no-untyped-call]
 
     def status(self) -> str:
         """The state and the health, `running healthy` when it is up."""
@@ -74,11 +76,15 @@ class Container:
 
     def url(self, port: int) -> str:
         self.container.reload()
-        return f"http://127.0.0.1:{self.container.ports[f'{port}/tcp'][0]['HostPort']}"
+        bindings = self.container.ports[f"{port}/tcp"]
+        assert bindings, f"{self.name} does not publish {port}"
+        return f"http://127.0.0.1:{bindings[0]['HostPort']}"
 
     def exec(self, *command: str) -> tuple[int, str]:
         """Run a command in the container and return its exit code and output."""
         result = self.container.exec_run(list(command))
+        # neither a stream nor detached
+        assert result.exit_code is not None and isinstance(result.output, bytes)
         return result.exit_code, result.output.decode(errors="replace")
 
     def stop(self) -> int:
@@ -87,14 +93,14 @@ class Container:
         self.container.reload()
         return self.container.attrs["State"]["ExitCode"]
 
-    def logs(self, tail: int | str = "all") -> str:
+    def logs(self, tail: int | Literal["all"] = "all") -> str:
         # the daemons log to stderr
         return self.container.logs(tail=tail).decode(errors="replace").strip()
 
     def remove(self) -> None:
         try:
             self.container.remove(v=True, force=True)
-        except docker.errors.NotFound:
+        except NotFound:
             pass
 
 
@@ -109,9 +115,9 @@ class Containers:
         self.networks: list[Any] = []
 
     def network(self) -> str:
-        network = client.networks.create(f"{self.prefix}-net")
-        self.networks.append(network)
-        return network.name
+        name = f"{self.prefix}-net"
+        self.networks.append(client.networks.create(name))
+        return name
 
     def run(self, image: str, args: list[str], **kwargs: Any) -> Container:
         container = Container(image, args, f"{self.prefix}-{len(self.containers) + 1}", **kwargs)
@@ -129,5 +135,5 @@ class Containers:
         for network in self.networks:
             try:
                 network.remove()
-            except docker.errors.NotFound:
+            except NotFound:
                 pass

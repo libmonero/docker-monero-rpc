@@ -1,5 +1,5 @@
 import logging
-from typing import Any
+from typing import Any, cast
 
 import requests
 from requests.auth import HTTPDigestAuth
@@ -10,9 +10,9 @@ logger: logging.Logger = logging.getLogger("MoneroRpcConnection")
 def redact(value: Any) -> Any:
     """A request without the view keys and the passwords, the logs are published."""
     if isinstance(value, dict):
-        return {key: "***" if key in ("view_key", "password") else redact(item) for key, item in value.items()}
+        return {key: "***" if key in ("view_key", "password") else redact(item) for key, item in cast(dict[str, Any], value).items()}
     if isinstance(value, list):
-        return [redact(item) for item in value]
+        return [redact(item) for item in cast(list[Any], value)]
     return value
 
 

@@ -138,7 +138,7 @@ class Stack:
 
 @pytest.fixture(scope="session")
 def stack(request: pytest.FixtureRequest):
-    images = [request.config.getoption(f"--{name}-image") for name in ("daemon", "wallet", "light")]
+    images = [request.config.getoption(f"--{name}-image") or "" for name in ("daemon", "wallet", "light")]
     if not all(images):
         pytest.fail("the images are needed: --daemon-image, --wallet-image and --light-image")
     stack = Stack(*images)

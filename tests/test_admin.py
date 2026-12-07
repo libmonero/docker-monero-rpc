@@ -1,5 +1,6 @@
 import json
 import logging
+from typing import Any
 
 from conftest import Account, Stack
 from monero_daemon_light import MoneroDaemonLight
@@ -7,7 +8,7 @@ from monero_daemon_light import MoneroDaemonLight
 logger: logging.Logger = logging.getLogger("TestAdmin")
 
 
-def addresses(accounts: list[dict]) -> list[str]:
+def addresses(accounts: list[dict[str, Any]]) -> list[str]:
     return [account["address"] for account in accounts]
 
 

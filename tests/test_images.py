@@ -6,6 +6,7 @@ import logging
 import pathlib
 import re
 import subprocess
+from typing import Any
 
 import pytest
 import requests
@@ -65,7 +66,7 @@ def any_image(request: pytest.FixtureRequest) -> tuple[str, str]:
     return request.param, image(request, request.param)
 
 
-def options(mode: str, args: list[str], config_path: str) -> dict:
+def options(mode: str, args: list[str], config_path: str) -> dict[str, Any]:
     """How the same options are given: as arguments, in a config file, or in a config file of a hardened container."""
     if mode == "args":
         return {"args": args}

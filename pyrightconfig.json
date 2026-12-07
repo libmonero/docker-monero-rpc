@@ -1,0 +1,7 @@
+{
+    "include": ["tests"],
+    "extraPaths": ["tests"],
+    "venvPath": "build/tests",
+    "venv": "venv",
+    "typeCheckingMode": "strict"
+}
