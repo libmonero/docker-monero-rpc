@@ -1,12 +1,30 @@
-// The buttons "Tests" and "Lint", whose menus run one of their tasks of .vscode/tasks.json, and the popups of them: when one ends,
-// one for each of the first problems that its problem matcher found, with a button that opens it, and one for the others.
+// The buttons "Build", "Tests", "Lint" and "Release", whose menus run one of their tasks of .vscode/tasks.json, and the popups of
+// them: when one ends, one for each of the first problems that its problem matcher found, with a button that opens it, and one for the
+// others.
 
 const vscode = require('vscode');
 const { createButton } = require('./button');
 const running = require('./running');
 
-// "source" is the one of the problem matcher of a task, which tells its problems from the others
+// "source" is the one of the problem matcher of a task, which tells its problems from the others. A task with "passed" says when it
+// succeeds
 const MENUS = [
+    {
+        name: 'Build',
+        icon: 'gear',
+        tooltip: 'build the images',
+        placeholder: 'What to build',
+        command: 'dockerMoneroRpc.build',
+        priority: 50.4,
+        // their popups are the ones of builds.js
+        quiet: true,
+        items: [
+            { task: 'build: images', name: 'All', icon: 'layers', description: 'the three images' },
+            { task: 'build: daemon', name: 'Daemon', icon: 'server', description: 'monero-daemon-rpc' },
+            { task: 'build: wallet-rpc', name: 'Wallet RPC', icon: 'key', description: 'monero-wallet-rpc' },
+            { task: 'build: wallet-light', name: 'Wallet Light', icon: 'zap', description: 'monero-wallet-light' },
+        ],
+    },
     {
         name: 'Tests',
         icon: 'beaker',
@@ -14,12 +32,16 @@ const MENUS = [
         placeholder: 'What to test',
         command: 'dockerMoneroRpc.tests',
         priority: 50.3,
-        // the tests are long, say when they pass
-        passed: true,
         items: [
-            { task: 'tests: images', name: 'Images', icon: 'package', description: 'each image alone', source: 'pytest' },
-            { task: 'tests: stack', name: 'Stack', icon: 'server', description: 'a node, a wallet and a light wallet server', source: 'pytest' },
-            { task: 'tests: functional', name: 'Functional', icon: 'run-all', description: 'the functional tests of monero-project' },
+            { task: 'tests: images', name: 'Images', icon: 'package', description: 'each image alone', source: 'pytest', passed: true },
+            {
+                task: 'tests: stack', name: 'Stack', icon: 'server', description: 'a node, a wallet and a light wallet server',
+                source: 'pytest', passed: true,
+            },
+            {
+                task: 'tests: functional', name: 'Functional', icon: 'run-all', description: 'the functional tests of monero-project',
+                passed: true,
+            },
         ],
     },
     {
@@ -35,6 +57,20 @@ const MENUS = [
             { task: 'lint: workflows', name: 'Workflows', icon: 'github-action', description: 'actionlint', source: 'lint-workflows' },
             { task: 'lint: python', name: 'Python', icon: 'symbol-class', description: 'ruff on tests/', source: 'lint-python' },
             { task: 'lint: spelling', name: 'Spelling', icon: 'whole-word', description: 'codespell and cspell on the files of git', source: 'lint-spelling' },
+        ],
+    },
+    {
+        name: 'Release',
+        icon: 'rocket',
+        tooltip: 'prepare a release',
+        placeholder: 'What to do for a release',
+        command: 'dockerMoneroRpc.release',
+        priority: 50.05,
+        items: [
+            { task: 'release: update monero', name: 'Update Monero', icon: 'arrow-up', description: 'to a monero-cpp release' },
+            { task: 'release: scan', name: 'Scan', icon: 'shield', description: 'trivy on the master images', passed: true },
+            { task: 'release: ci status', name: 'CI Status', icon: 'pulse', description: 'the runs of main on libmonero' },
+            { task: 'release: next tag', name: 'Next Tag', icon: 'tag', description: 'print the tag of the next release' },
         ],
     },
 ];
@@ -61,7 +97,7 @@ function popup(isError, message, button, action) {
 
 const isError = problem => problem.diagnostic.severity === vscode.DiagnosticSeverity.Error;
 
-function report(menu, { name, source }, exitCode) {
+function report(menu, { name, source, passed }, exitCode) {
     const title = `${menu.name} ${name}`;
     // errors first. A check that passes has none: the ones that are there are old
     const problems = findProblems(source)
@@ -69,7 +105,7 @@ function report(menu, { name, source }, exitCode) {
         .sort((a, b) => a.diagnostic.severity - b.diagnostic.severity);
     if (problems.length === 0) {
         // no exit code: the task was stopped. Another one than 0 without problems: the check did not run, as without docker
-        if (exitCode === 0 && menu.passed) {
+        if (exitCode === 0 && passed) {
             vscode.window.showInformationMessage(`${title} passed`);
         } else if (exitCode !== undefined && exitCode !== 0) {
             popup(true, `${title} failed with exit code ${exitCode}`, 'Show Terminal',
@@ -132,7 +168,7 @@ function activate(context) {
     const timers = new Map();
     context.subscriptions.push(
         vscode.tasks.onDidEndTaskProcess(event => {
-            for (const menu of MENUS) {
+            for (const menu of MENUS.filter(menu => !menu.quiet)) {
                 const item = menu.items.find(item => item.task === event.execution.task.name);
                 if (item) {
                     clearTimeout(timers.get(item.task));

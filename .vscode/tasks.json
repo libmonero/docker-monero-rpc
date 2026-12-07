@@ -24,6 +24,27 @@
             "problemMatcher": []
         },
         {
+            "label": "build: daemon",
+            "type": "shell",
+            "command": "make build NPROC=\"$(printenv MONERO_JOBS | grep . || echo 1)\" IMAGES=monero-daemon-rpc",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "build: wallet-rpc",
+            "type": "shell",
+            "command": "make build NPROC=\"$(printenv MONERO_JOBS | grep . || echo 1)\" IMAGES=monero-wallet-rpc",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "build: wallet-light",
+            "type": "shell",
+            "command": "make build NPROC=\"$(printenv MONERO_JOBS | grep . || echo 1)\" IMAGES=monero-wallet-light",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
             // each image alone, as "tests: stack" on the images of "build: images"
             "label": "tests: images",
             "type": "shell",
@@ -142,9 +163,41 @@
                     "pattern": { "regexp": "^(.+?):(\\d+):(\\d+) - (.+)$", "file": 1, "line": 2, "column": 3, "message": 4 }
                 }
             ]
+        },
+        {
+            // moves the submodule, to be committed
+            "label": "release: update monero",
+            "type": "shell",
+            "command": "make update TAG=\"${input:moneroCppTag}\"",
+            "problemMatcher": []
+        },
+        {
+            // the published images, a release fails on what this finds
+            "label": "release: scan",
+            "type": "shell",
+            "command": "./bin/scan_images.sh",
+            "problemMatcher": []
+        },
+        {
+            "label": "release: ci status",
+            "type": "shell",
+            "command": "gh run list --repo libmonero/docker-monero-rpc --branch main --limit 10",
+            "problemMatcher": []
+        },
+        {
+            // the tag is pushed by hand, see docs/releases.md
+            "label": "release: next tag",
+            "type": "shell",
+            "command": "./bin/next_tag.sh",
+            "problemMatcher": []
         }
     ],
     "inputs": [
+        {
+            "id": "moneroCppTag",
+            "type": "promptString",
+            "description": "monero-cpp release to take monero-project from, e.g. v0.9.13"
+        },
         {
             "id": "functionalTests",
             "type": "promptString",
