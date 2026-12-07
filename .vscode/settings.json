@@ -1,6 +1,8 @@
 {
     // the environment of the task "setup: venv", without the packages of the tests docker is the folder of the repository
     "python.defaultInterpreterPath": "${workspaceFolder}/build/tests/venv/bin/python",
+    // the images that the tests run on
+    "python.envFile": "${workspaceFolder}/.vscode/.env",
     "python.analysis.typeCheckingMode": "strict",
     // the buttons of the status bar are of .vscode/extensions/status-bar-buttons: who has the extension Tasks installed too would see
     // a button for each task without this
