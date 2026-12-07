@@ -72,6 +72,8 @@ RUN --mount=type=bind,source=bin/build_monero_lws.sh,target=/src/bin/build_moner
 FROM ${BASE_IMAGE} AS runtime
 
 COPY bin/retry.sh /usr/local/bin/retry
+# a new value upgrades the packages again, the cache keeps the old ones
+ARG APK_CACHE
 RUN retry apk upgrade --no-cache && \
     retry apk add --no-cache ca-certificates curl && \
     adduser -D -u 1000 monero

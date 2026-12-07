@@ -133,6 +133,8 @@ jobs:
             io.libmonero.monero-commit=${{ needs.check.outputs.monero_commit }}
           provenance: mode=max
           sbom: true
+          # not the packages in the cache of Build, the same run id keeps one layer for the three images
+          build-args: APK_CACHE=${{ github.run_id }}
           cache-from: type=gha,scope=${{ matrix.arch }}-daemon
 
       - name: Build and push monero-wallet-rpc
@@ -149,6 +151,7 @@ jobs:
             io.libmonero.monero-commit=${{ needs.check.outputs.monero_commit }}
           provenance: mode=max
           sbom: true
+          build-args: APK_CACHE=${{ github.run_id }}
           cache-from: type=gha,scope=${{ matrix.arch }}-wallet
 
       - name: Build and push monero-wallet-light
@@ -167,6 +170,7 @@ jobs:
             io.libmonero.lws-commit=${{ needs.check.outputs.lws_commit }}
           provenance: mode=max
           sbom: true
+          build-args: APK_CACHE=${{ github.run_id }}
           cache-from: type=gha,scope=${{ matrix.arch }}-wallet-light
 
       - name: Export digests
@@ -204,8 +208,10 @@ jobs:
         include:
           - os: ubuntu-24.04
             arch: linux-x86_64
+            platform: linux/amd64
           - os: ubuntu-24.04-arm
             arch: linux-arm64
+            platform: linux/arm64
 
     steps:
       - name: Checkout repository
@@ -227,12 +233,59 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Test the pushed images
+      - name: Name the pushed images
+        id: images
         run: |
-          daemon="$REGISTRY/monero-daemon-rpc@sha256:$(ls digests/monero-daemon-rpc)"
-          wallet="$REGISTRY/monero-wallet-rpc@sha256:$(ls digests/monero-wallet-rpc)"
-          light="$REGISTRY/monero-wallet-light@sha256:$(ls digests/monero-wallet-light)"
-          ./bin/pytest_tests.sh "$daemon" "$wallet" "$light" tests/test_images.py
+          {
+              echo "daemon=$REGISTRY/monero-daemon-rpc@sha256:$(ls digests/monero-daemon-rpc)"
+              echo "wallet=$REGISTRY/monero-wallet-rpc@sha256:$(ls digests/monero-wallet-rpc)"
+              echo "light=$REGISTRY/monero-wallet-light@sha256:$(ls digests/monero-wallet-light)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Test the pushed images
+        run: ./bin/pytest_tests.sh "$DAEMON" "$WALLET" "$LIGHT" tests/test_images.py
+        env:
+          DAEMON: ${{ steps.images.outputs.daemon }}
+          WALLET: ${{ steps.images.outputs.wallet }}
+          LIGHT: ${{ steps.images.outputs.light }}
+
+      # master is only reported, a release has to be clean
+      # the digests have one platform, trivy looks for amd64 unless told
+      - name: Scan monero-daemon-rpc
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_PLATFORM: ${{ matrix.platform }}
+          TRIVY_USERNAME: ${{ github.repository_owner }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          image-ref: ${{ steps.images.outputs.daemon }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: ${{ github.ref_type == 'tag' && '1' || '0' }}
+
+      - name: Scan monero-wallet-rpc
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_PLATFORM: ${{ matrix.platform }}
+          TRIVY_USERNAME: ${{ github.repository_owner }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          image-ref: ${{ steps.images.outputs.wallet }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: ${{ github.ref_type == 'tag' && '1' || '0' }}
+
+      - name: Scan monero-wallet-light
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_PLATFORM: ${{ matrix.platform }}
+          TRIVY_USERNAME: ${{ github.repository_owner }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          image-ref: ${{ steps.images.outputs.light }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: ${{ github.ref_type == 'tag' && '1' || '0' }}
 
   publish:
     name: publish ${{ matrix.image }}
@@ -292,18 +345,6 @@ jobs:
         env:
           IMAGE: ${{ matrix.image }}
           TAGS: ${{ steps.tags.outputs.list }}
-
-      # master is only reported, a release has to be clean
-      - name: Scan
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        env:
-          TRIVY_USERNAME: ${{ github.repository_owner }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          image-ref: ${{ env.REGISTRY }}/${{ matrix.image }}:${{ steps.tags.outputs.first }}
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          exit-code: ${{ github.ref_type == 'tag' && '1' || '0' }}
 
       - name: Install cosign
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
