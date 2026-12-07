@@ -15,8 +15,8 @@ ENV CCACHE_MAXSIZE=1G
 ENV CCACHE_COMPRESS=1
 
 COPY bin/retry.sh /usr/local/bin/retry
-RUN retry apk add --no-cache bash git
-RUN git config --global --add safe.directory '*'
+RUN retry apk add --no-cache bash git && \
+    git config --global --add safe.directory '*'
 
 COPY bin/install_dependencies.sh /usr/local/bin/install_dependencies.sh
 RUN install_dependencies.sh

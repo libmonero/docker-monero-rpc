@@ -120,6 +120,28 @@
                 "severity": "error",
                 "pattern": { "regexp": "^(.+?\\.py):(\\d+):(\\d+): (.+)$", "file": 1, "line": 2, "column": 3, "message": 4 }
             }
+        },
+        {
+            // codespell and cspell, the words of the project are in cspell.json
+            "label": "lint: spelling",
+            "type": "shell",
+            "command": "./bin/lint.sh codespell; codespell=$?; ./bin/lint.sh cspell; cspell=$?; [ $codespell -eq 0 ] && [ $cspell -eq 0 ]",
+            "problemMatcher": [
+                {
+                    "owner": "lint-codespell",
+                    "source": "lint-spelling",
+                    "fileLocation": ["relative", "${workspaceFolder}"],
+                    "severity": "warning",
+                    "pattern": { "regexp": "^(.+?):(\\d+): (.+ ==> .+)$", "file": 1, "line": 2, "message": 3 }
+                },
+                {
+                    "owner": "lint-cspell",
+                    "source": "lint-spelling",
+                    "fileLocation": ["relative", "${workspaceFolder}"],
+                    "severity": "warning",
+                    "pattern": { "regexp": "^(.+?):(\\d+):(\\d+) - (.+)$", "file": 1, "line": 2, "column": 3, "message": 4 }
+                }
+            ]
         }
     ],
     "inputs": [

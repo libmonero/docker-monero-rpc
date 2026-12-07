@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 
-# usage: lint.sh <shellcheck|hadolint|actionlint|ruff> [arguments]
+# usage: lint.sh <shellcheck|hadolint|actionlint|ruff|codespell|cspell> [arguments]
 # runs the check of .github/workflows/lint.yml, with the same image or version
 set -euo pipefail
 
-CHECK=${1:?usage: $0 <shellcheck|hadolint|actionlint|ruff> [arguments]}
+CHECK=${1:?usage: $0 <shellcheck|hadolint|actionlint|ruff|codespell|cspell> [arguments]}
 shift
 
 cd "$(dirname "$0")/.."

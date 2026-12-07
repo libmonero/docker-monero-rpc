@@ -68,3 +68,30 @@ jobs:
 
       - name: Run ruff
         run: pipx run --spec ruff==0.8.4 ruff check tests
+
+  codespell:
+    name: codespell
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run codespell
+        run: git ls-files -z -- ':!external' | xargs -0 pipx run --spec codespell==2.4.3 codespell
+
+  cspell:
+    name: cspell
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # the words of the project are in cspell.json
+      - name: Run cspell
+        run: git ls-files -z -- ':!external' | xargs -0 docker run --rm -v "$PWD:/workdir" ghcr.io/streetsidesoftware/cspell:10.4.0@sha256:abcceb23537f310a005b8c6e2e01dd4bb1422f840f751abc23875dab8b64054a --no-progress --no-summary --dot

@@ -25,7 +25,7 @@ const MENUS = [
     {
         name: 'Lint',
         icon: 'checklist',
-        tooltip: 'check the scripts, the Dockerfile, the workflows or the tests',
+        tooltip: 'check the scripts, the Dockerfile, the workflows, the tests or the spelling',
         placeholder: 'What to check',
         command: 'dockerMoneroRpc.lint',
         priority: 50.1,
@@ -34,6 +34,7 @@ const MENUS = [
             { task: 'lint: dockerfile', name: 'Dockerfile', icon: 'file-code', description: 'hadolint', source: 'lint-dockerfile' },
             { task: 'lint: workflows', name: 'Workflows', icon: 'github-action', description: 'actionlint', source: 'lint-workflows' },
             { task: 'lint: python', name: 'Python', icon: 'symbol-class', description: 'ruff on tests/', source: 'lint-python' },
+            { task: 'lint: spelling', name: 'Spelling', icon: 'whole-word', description: 'codespell and cspell on the files of git', source: 'lint-spelling' },
         ],
     },
 ];
