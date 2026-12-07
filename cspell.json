@@ -21,6 +21,7 @@
         "codacy",
         "codespell",
         "CXXFLAGS",
+        "debugpy",
         "deepdiff",
         "dnssec",
         "Dockerized",

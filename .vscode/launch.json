@@ -1,0 +1,76 @@
+{
+    // the tests run on the images of .vscode/.env, which are not built before them: a build takes hours, it is the "Build" button.
+    // The logs of the containers are saved in build/tests/logs, as bin/pytest_tests.sh does
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "pytest: current file",
+            "presentation": { "group": "1-pytest", "order": 1 },
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["${file}", "--logs-dir=build/tests/logs"],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            "name": "pytest: tests by name",
+            "presentation": { "group": "1-pytest", "order": 2 },
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests", "-k", "${input:testName}", "--logs-dir=build/tests/logs"],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            // each image alone
+            "name": "pytest: images",
+            "presentation": { "group": "1-pytest", "order": 3 },
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests/test_images.py", "--logs-dir=build/tests/logs"],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            // a node, a wallet and a light wallet server together, which the tests start on their own
+            "name": "pytest: stack",
+            "presentation": { "group": "1-pytest", "order": 4 },
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests", "--ignore=tests/test_images.py", "--logs-dir=build/tests/logs"],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            // the one of the Testing panel, when it debugs a test: it gives the test to run, so it is hidden from the list of Run and Debug
+            "name": "pytest: debug test (Testing panel)",
+            "type": "debugpy",
+            "request": "launch",
+            "purpose": ["debug-test"],
+            "presentation": { "hidden": true },
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        }
+    ],
+    "inputs": [
+        {
+            "id": "testName",
+            "type": "promptString",
+            "description": "the tests to run, a -k expression of pytest",
+            "default": "test_version"
+        }
+    ]
+}
