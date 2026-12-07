@@ -1,0 +1,19 @@
+{
+    "recommendations": [
+        "streetsidesoftware.code-spell-checker",
+        "codacy-app.codacy",
+        "ferrierbenjamin.fold-unfold-all-icone",
+        "compulim.indent4to2",
+        "donjayamanne.python-extension-pack",
+        "kevinrose.vsc-python-indent",
+        "timonwong.shellcheck",
+        "actboy168.tasks",
+        "shardulm94.trailing-spaces",
+        "redhat.vscode-yaml",
+        "ms-python.vscode-pylance",
+        "ms-python.python",
+        "ms-python.debugpy",
+        "ms-python.vscode-python-envs",
+        "ryanluker.vscode-coverage-gutters"
+    ]
+}
