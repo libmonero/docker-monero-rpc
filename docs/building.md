@@ -25,7 +25,7 @@ The compiler cache is kept in a Docker cache mount, so after a change in the sub
 
 ## Updating monero-project
 
-`./bin/update_monero_rpc.sh <tag>` moves the submodule to the commit pinned by a [monero-cpp](https://github.com/woodser/monero-cpp) release, for example `./bin/update_monero_rpc.sh v0.9.10`. Commit the new submodule reference.
+`./bin/update_monero_rpc.sh <tag>` moves the submodule to the commit pinned by a [monero-cpp](https://github.com/woodser/monero-cpp) release, for example `./bin/update_monero_rpc.sh v0.9.13`. Commit the new submodule reference.
 
 ## Without Docker
 

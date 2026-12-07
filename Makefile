@@ -12,7 +12,7 @@ help:
 submodules: ## Initialize the submodules
 	./bin/update_submodules.sh
 
-update: ## Move monero-project to a monero-cpp release, e.g. make update TAG=v0.9.10
+update: ## Move monero-project to a monero-cpp release, e.g. make update TAG=v0.9.13
 	./bin/update_monero_rpc.sh $(TAG)
 
 build: ## Build the images, e.g. make build NPROC=1
