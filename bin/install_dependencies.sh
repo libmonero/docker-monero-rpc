@@ -3,13 +3,15 @@
 # install monero-project build dependencies on alpine (static build)
 set -e
 
-EXPAT_VERSION=2.7.1
-EXPAT_TAG=R_2_7_1
-EXPAT_SHA256=45c98ae1e9b5127325d25186cf8c511fa814078e9efeae7987a574b482b79b3d
+# the lowest openssl of alpine to link, raising it installs a newer one: the cache keeps the packages of this layer
+OPENSSL_VERSION=3.5.10-r0
+EXPAT_VERSION=2.11.0
+EXPAT_TAG=R_2_11_0
+EXPAT_SHA256=e4fad0deffe151dbb4ba23226211a4c607765bebfbe02772db3644a928482777
 ZEROMQ_VERSION=4.3.4
 ZEROMQ_SHA256=c593001a89f5a85dd2ddf564805deb860e02471171b3f204944857336295c3e5
-UNBOUND_VERSION=1.22.0
-UNBOUND_SHA256=c5dd1bdef5d5685b2cedb749158dd152c52d44f65529a34ac15cd88d4b1b3d43
+UNBOUND_VERSION=1.26.2
+UNBOUND_SHA256=d8ee7aa6bbb3ff1be7d9e57637d0d0ec2f18273a8efff1a0afe2c665858b96f7
 NPROC=${NPROC:-$(nproc)}
 
 retry apk add --no-cache \
@@ -17,7 +19,8 @@ retry apk add --no-cache \
     boost-program_options boost-random boost-regex boost-serialization boost-static \
     boost-system boost-thread ca-certificates ccache cmake eudev-dev file flex g++ git \
     libsodium-dev libsodium-static libusb-dev linux-headers make miniupnpc-dev \
-    openssl-dev openssl-libs-static pcsc-lite-dev pkgconf protobuf-dev rapidjson-dev wget
+    "openssl-dev>=${OPENSSL_VERSION}" "openssl-libs-static>=${OPENSSL_VERSION}" \
+    pcsc-lite-dev pkgconf protobuf-dev rapidjson-dev wget
 
 # static libs built from source, built with -fPIC to match monero-project
 export CFLAGS='-fPIC'

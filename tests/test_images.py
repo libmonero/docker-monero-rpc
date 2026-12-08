@@ -25,6 +25,11 @@ HARD_FORKS = (624634, 1983520)
 
 MODES = ["args", "config", "hardened"]
 
+BINARIES = {"daemon": ["monerod"], "wallet": ["monero-wallet-rpc"], "light": ["monero-lws-daemon", "monero-lws-admin"]}
+
+# the version text of openssl, in its library and in what links it statically
+OPENSSL_TEXT = r"OpenSSL [0-9]+\.[0-9]+\.[0-9]+ [0-9]+ [A-Za-z]+ [0-9]{4}"
+
 
 @pytest.fixture(scope="session")
 def monero_version() -> str:
@@ -66,6 +71,11 @@ def any_image(request: pytest.FixtureRequest) -> tuple[str, str]:
     return request.param, image(request, request.param)
 
 
+def openssl_version(image: str, path: str) -> tuple[int, ...]:
+    output = client.containers.run(image, ["-aoE", OPENSSL_TEXT, path], entrypoint="grep", remove=True).decode()
+    return tuple(int(part) for part in output.split()[1].split("."))
+
+
 def options(mode: str, args: list[str], config_path: str) -> dict[str, Any]:
     """How the same options are given: as arguments, in a config file, or in a config file of a hardened container."""
     if mode == "args":
@@ -84,6 +94,19 @@ def test_version(any_image: tuple[str, str], monero_version: str, lws_version: s
 
 def test_runs_as_a_user(any_image: tuple[str, str]) -> None:
     assert client.containers.run(any_image[1], ["-u"], entrypoint="id", remove=True).decode().strip() != "0"
+
+
+def test_openssl(any_image: tuple[str, str]) -> None:
+    """The binaries link the openssl of the build stage, which the cache keeps and the scans do not see.
+
+    It is not older than the one of the image, which is upgraded: raise OPENSSL_VERSION of bin/install_dependencies.sh when it is.
+    """
+    kind, name = any_image
+    system = openssl_version(name, "/usr/lib/libcrypto.so.3")
+    for binary in BINARIES[kind]:
+        linked = openssl_version(name, f"/usr/local/bin/{binary}")
+        logger.info(f"{binary} links openssl {linked}, the image has {system}")
+        assert linked >= system, f"{binary} links an older openssl than the image"
 
 
 @pytest.mark.parametrize("mode", MODES)

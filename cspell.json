@@ -41,6 +41,7 @@
         "libbsd",
         "libc",
         "libevent",
+        "libcrypto",
         "libexpat",
         "libgcc",
         "libmonero",
