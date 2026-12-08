@@ -29,7 +29,7 @@ The wallet has to be created first, with `create_wallet` as in [usage](usage.md#
 
 ## Functional tests
 
-[Build](../.github/workflows/build.yml) only builds the images, checks their binaries and uploads the binaries and the images. The [Test](../.github/workflows/test.yml) workflow waits for it and runs all the tests on what it uploaded, on `linux/amd64` and `linux/arm64`: the python functional tests of monero-project on the binaries, and the pytest tests on the images, both the images alone (`tests/test_images.py`) and a node, a wallet and a light wallet server together. Run it by hand from the Actions tab with the id of a Build run and a list of functional tests.
+[CI](../.github/workflows/ci.yml) builds the images, checks their binaries and uploads the binaries and the images, then runs all the tests on what it uploaded, on `linux/amd64` and `linux/arm64`: the python functional tests of monero-project on the binaries, and the pytest tests on the images, both the images alone (`tests/test_images.py`) and a node, a wallet and a light wallet server together. Run it by hand from the Actions tab with a list of functional tests, and with the id of an earlier run to test its build without building again.
 
 The same tests run locally on the images of `make build`:
 
@@ -52,7 +52,7 @@ The build of the image runs the unit tests of monero-lws. [tests](../tests) has 
 
 The tests use a regtest chain with 20 blocks, made at difficulty 1. They need `python3` with `venv`.
 
-The logs of the containers of all the tests are saved: the pytest tests in `build/tests/logs`, with the log of pytest, and the functional tests in `build/functional/tests/functional_tests`. Test uploads them in the `images-tests-logs-*`, `stack-tests-logs-*` and `functional-tests-logs-*` artifacts, whether the tests pass or not. The containers log at level 2, rerun a job with "Enable debug logging" for level 4, which is `RUNNER_DEBUG` in the runner.
+The logs of the containers of all the tests are saved: the pytest tests in `build/tests/logs`, with the log of pytest, and the functional tests in `build/functional/tests/functional_tests`. CI uploads them in the `images-tests-logs-*`, `stack-tests-logs-*` and `functional-tests-logs-*` artifacts, whether the tests pass or not. The containers log at level 2, rerun a job with "Enable debug logging" for level 4, which is `RUNNER_DEBUG` in the runner.
 
 ## From lalanza808/monero
 

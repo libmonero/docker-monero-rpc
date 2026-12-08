@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   trivy:
-    name: ${{ matrix.image }} ${{ matrix.tag }}
+    name: trivy / ${{ matrix.image }}:${{ matrix.tag }}
     if: ${{ !github.event.repository.fork }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -26,7 +26,7 @@ jobs:
         tag: [ master ]
 
     steps:
-      - name: Scan
+      - name: Scan the image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
           TRIVY_USERNAME: ${{ github.repository_owner }}

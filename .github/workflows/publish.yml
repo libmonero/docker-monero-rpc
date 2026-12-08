@@ -19,7 +19,7 @@ env:
 
 jobs:
   check:
-    name: check
+    name: check the tag and CI
     if: ${{ !github.event.repository.fork }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -73,15 +73,15 @@ jobs:
               echo "latest=$latest"
           } >> "$GITHUB_OUTPUT"
 
-      # the commit has to pass Build and Test, which waits for Build
-      - name: Wait for the tests of the commit
+      # the commit has to pass CI
+      - name: Wait for the CI run of the commit
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: ./bin/wait_for_run.sh test.yml "$GITHUB_SHA" push
+        run: ./bin/wait_for_run.sh ci.yml "$GITHUB_SHA" push
 
   build:
-    name: ${{ matrix.arch }}
+    name: build / ${{ matrix.arch }}
     needs: check
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
@@ -133,7 +133,7 @@ jobs:
             io.libmonero.monero-commit=${{ needs.check.outputs.monero_commit }}
           provenance: mode=max
           sbom: true
-          # not the packages in the cache of Build, the same run id keeps one layer for the three images
+          # not the packages in the cache of CI, the same run id keeps one layer for the three images
           build-args: APK_CACHE=${{ github.run_id }}
           cache-from: type=gha,scope=${{ matrix.arch }}-daemon
 
@@ -193,7 +193,7 @@ jobs:
 
   # the images are pushed by digest and have no tag until they pass
   test:
-    name: test ${{ matrix.arch }}
+    name: image tests / ${{ matrix.arch }}
     needs: [check, build]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -242,7 +242,7 @@ jobs:
               echo "light=$REGISTRY/monero-wallet-light@sha256:$(ls digests/monero-wallet-light)"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Test the pushed images
+      - name: Run image tests on the pushed images (pytest)
         run: ./bin/pytest_tests.sh "$DAEMON" "$WALLET" "$LIGHT" tests/test_images.py
         env:
           DAEMON: ${{ steps.images.outputs.daemon }}
@@ -288,7 +288,7 @@ jobs:
           exit-code: ${{ github.ref_type == 'tag' && '1' || '0' }}
 
   publish:
-    name: publish ${{ matrix.image }}
+    name: publish / ${{ matrix.image }}
     needs: [check, build, test]
     runs-on: ubuntu-24.04
     timeout-minutes: 30

@@ -27,7 +27,7 @@ jobs:
     uses: ./.github/workflows/publish.yml
 
   github-release:
-    name: release
+    name: draft release
     needs: publish
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -48,10 +48,10 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Package binaries
+      - name: Pack the binaries of the images
         run: ./bin/package_release.sh "$REGISTRY" "$GITHUB_REF_NAME"
 
-      - name: Attach archives to release
+      - name: Create draft release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           name: monero-rpc-${{ github.ref_name }}
