@@ -12,7 +12,7 @@
 >
 > Work in progress. This is currently under maintenance and unfunded, expect bugs and breaking changes.
 
-Dockerized `monerod`, `monero-wallet-rpc` and the [monero-lws](https://github.com/vtnerd/monero-lws) light wallet server built from [woodser/monero](https://github.com/woodser/monero) source fork, for running the RPC servers used by [monero-cpp](https://github.com/woodser/monero-cpp), [monero-python](https://github.com/everoddandeven/monero-python), [monero-java](https://github.com/woodser/monero-java) and [monero-ts](https://github.com/woodser/monero-ts).
+Dockerized `monerod`, `monero-wallet-rpc` and the [monero-lws](https://github.com/vtnerd/monero-lws) light wallet server built from [woodser/monero](https://github.com/woodser/monero) source fork, for running the RPC servers used by [monero-cpp](https://github.com/woodser/monero-cpp), [monero-python](https://github.com/libmonero/monero-python), [monero-java](https://github.com/woodser/monero-java) and [monero-ts](https://github.com/woodser/monero-ts).
 
 * Separate `monerod`, `monero-wallet-rpc` and `monero-wallet-light` images built from a single Dockerfile.
 * Builds for `linux/amd64` and `linux/arm64`.
