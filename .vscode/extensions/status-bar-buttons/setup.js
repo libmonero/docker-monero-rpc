@@ -1,5 +1,5 @@
-// The button "Setup", which is there only while bin/setup.sh --check finds something missing: the submodules or the environment of the
-// tests. It runs the task of .vscode/tasks.json that installs them.
+// The button "Setup", which warns while bin/setup.sh --check finds something missing: the submodules or the environment of the tests.
+// It runs the task of .vscode/tasks.json that installs them.
 
 const childProcess = require('child_process');
 const vscode = require('vscode');
@@ -25,9 +25,8 @@ function activate(context) {
     function render() {
         const busy = running.isRunning(TASK);
         show({
-            hidden: !busy && !missing,
-            text: `$(${busy ? 'sync~spin' : 'tools'}) Setup`,
-            tooltip: busy ? 'setting up the environment' : `${missing}. Click to set up the environment`,
+            text: `$(${busy ? 'sync~spin' : missing ? 'warning' : 'tools'}) Setup`,
+            tooltip: busy ? 'setting up the environment' : missing ? `${missing}. Click to set up the environment` : 'the environment is ready',
             command,
             waitsFor: busy ? undefined : running.blocker([TASK]),
         });
@@ -71,7 +70,8 @@ function activate(context) {
             if (event.execution.task.name !== TASK) {
                 check();
             } else if (event.exitCode === 0) {
-                check(ready);
+                // the reload is only of use when there was something to install
+                check(missing ? ready : undefined);
             } else {
                 check();
                 // no exit code: the task was stopped
