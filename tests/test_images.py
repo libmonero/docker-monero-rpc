@@ -25,7 +25,8 @@ HARD_FORKS = (624634, 1983520)
 
 MODES = ["args", "config", "hardened"]
 
-BINARIES = {"daemon": ["monerod"], "wallet": ["monero-wallet-rpc"], "light": ["monero-lws-daemon", "monero-lws-admin"]}
+# a binary of each image, monero-lws-admin is of the same build and does not even link openssl on arm64
+SERVERS = {"daemon": "monerod", "wallet": "monero-wallet-rpc", "light": "monero-lws-daemon"}
 
 # the version text of openssl, in its library and in what links it statically
 OPENSSL_TEXT = r"OpenSSL [0-9]+\.[0-9]+\.[0-9]+ [0-9]+ [A-Za-z]+ [0-9]{4}"
@@ -103,10 +104,9 @@ def test_openssl(any_image: tuple[str, str]) -> None:
     """
     kind, name = any_image
     system = openssl_version(name, "/usr/lib/libcrypto.so.3")
-    for binary in BINARIES[kind]:
-        linked = openssl_version(name, f"/usr/local/bin/{binary}")
-        logger.info(f"{binary} links openssl {linked}, the image has {system}")
-        assert linked >= system, f"{binary} links an older openssl than the image"
+    linked = openssl_version(name, f"/usr/local/bin/{SERVERS[kind]}")
+    logger.info(f"{SERVERS[kind]} links openssl {linked}, the image has {system}")
+    assert linked >= system, f"{SERVERS[kind]} links an older openssl than the image"
 
 
 @pytest.mark.parametrize("mode", MODES)
